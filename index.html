@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jaehyeon Shim</title>
-<meta name="description" content="Jaehyeon Shim — undergraduate researcher in LLM quantization and evaluation at Seoul National University of Science and Technology.">
+<meta name="description" content="Jaehyeon Shim — undergraduate researcher in efficient LLMs at Seoul National University of Science and Technology.">
 <meta property="og:title" content="Jaehyeon Shim (심재현)">
-<meta property="og:description" content="LLM Quantization & Evaluation · ICLR 2027 first-author">
+<meta property="og:description" content="Efficient LLMs · Reliable Evaluation · ICLR 2027 first-author">
 <meta property="og:image" content="assets/profile.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -228,8 +228,8 @@
     <div>
       <h1>Jaehyeon Shim<span class="ko">심재현</span></h1>
       <p class="role">
-        <span data-l="en">LLM Quantization &amp; Evaluation · Controlled Experiments · Reproducibility</span>
-        <span data-l="ko">LLM 양자화 · 평가 · 통제 실험 · 재현성 검증</span>
+        <span data-l="en">Efficient LLMs · Reliable Evaluation · Systems for Fast Inference</span>
+        <span data-l="ko">Efficient LLM · 신뢰할 수 있는 평가 · 빠른 추론 시스템</span>
       </p>
       <p class="aff">
         <span data-l="en">Undergraduate Researcher, Seoul National University of Science and Technology (Advisor: Prof. Sangheum Hwang)</span>
@@ -244,17 +244,18 @@
   </header>
 
   <p class="about" data-l="en">
-    I study whether the numbers we use to compare LLM compression methods can actually be trusted.
-    My first-author ICLR 2027 paper shows that in Hessian-based post-training quantization, merely changing the
-    <em>order</em> in which calibration statistics are accumulated shifts results as much as resampling the data —
-    enough to flip the ranking between methods. I like controlled experiments, careful baselines, and making
-    quantization pipelines fast enough to run those experiments at scale.
+    I work on making large language models efficient — cheaper to run, faster to serve — without losing track of what
+    we give up. Efficiency claims rest on small accuracy gaps, so I care about whether those numbers can be trusted:
+    my first-author ICLR 2027 paper shows that in Hessian-based post-training quantization, merely changing the
+    <em>order</em> in which calibration statistics are accumulated shifts results as much as resampling the data,
+    enough to flip method rankings. On the systems side, I build tools like a parallel GPTQ framework that quantizes
+    70B models 2–4× faster on a single GPU.
   </p>
   <p class="about" data-l="ko">
-    LLM 경량화 방법을 비교할 때 쓰는 숫자를 정말 믿을 수 있는지 연구합니다.
-    ICLR 2027 1저자 논문에서는 Hessian 기반 사후 양자화(PTQ)에서 보정 통계를 더하는 <em>순서</em>만 바꿔도
-    데이터를 새로 뽑은 만큼 결과가 흔들리고, 방법 간 순위까지 뒤집힌다는 것을 보였습니다.
-    통제 실험과 공정한 비교, 그리고 그런 실험을 대규모로 돌릴 수 있도록 양자화 파이프라인을 빠르게 만드는 일을 좋아합니다.
+    대형 언어 모델을 더 싸고 빠르게 돌리는 efficiency를 연구합니다. 효율화 기법의 우열은 작은 정확도 차이로 갈리기 때문에,
+    그 숫자를 믿을 수 있는지부터 따집니다. ICLR 2027 1저자 논문에서는 Hessian 기반 사후 양자화(PTQ)에서 보정 통계를 더하는
+    <em>순서</em>만 바꿔도 데이터를 새로 뽑은 만큼 결과가 흔들리고 방법 간 순위까지 뒤집힌다는 것을 보였습니다.
+    시스템 쪽에서는 70B 모델을 GPU 한 장에서 2~4배 빠르게 양자화하는 병렬 GPTQ 프레임워크처럼, 효율화 실험 자체를 빠르게 만드는 도구를 만듭니다.
   </p>
 
   <div class="news">
@@ -414,7 +415,7 @@
       <div class="d"><span data-l="en">B.S. candidate</span><span data-l="ko">학사 재학</span></div>
       <div class="s"><span data-l="en">Industrial Information Systems, double major in Computer Science · GPA 4.11 / 4.5</span><span data-l="ko">산업정보시스템전공 · 컴퓨터공학 복수전공 · GPA 4.11 / 4.5</span></div>
       <ul>
-        <li><span data-l="en">Undergraduate researcher, Prof. Sangheum Hwang's lab — LLM post-training quantization</span><span data-l="ko">황상흠 교수 연구실 학부연구생 — LLM 사후 양자화</span></li>
+        <li><span data-l="en">Undergraduate researcher, Prof. Sangheum Hwang's lab — efficient LLMs (post-training quantization)</span><span data-l="ko">황상흠 교수 연구실 학부연구생 — Efficient LLM (사후 양자화)</span></li>
       </ul>
     </div>
   </section>
