@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaehyeon Shim</title>
+<meta name="description" content="Jaehyeon Shim — undergraduate researcher in LLM quantization and evaluation at Seoul National University of Science and Technology.">
+<meta property="og:title" content="Jaehyeon Shim (심재현)">
+<meta property="og:description" content="LLM Quantization & Evaluation · ICLR 2027 first-author">
+<meta property="og:image" content="assets/profile.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --text: #111111;
+    --muted: #6b6b6b;
+    --line: #e5e5e5;
+    --accent: #111111;
+    --accent-soft: #f2f2f2;
+    --badge: #111111;
+    --badge-soft: #f5f5f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0a0a0a;
+      --surface: #0a0a0a;
+      --text: #f2f2f2;
+      --muted: #9a9a9a;
+      --line: #262626;
+      --accent: #f2f2f2;
+      --accent-soft: #1a1a1a;
+      --badge: #f2f2f2;
+      --badge-soft: #141414;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0a0a;
+      --surface: #0a0a0a;
+      --text: #f2f2f2;
+      --muted: #9a9a9a;
+      --line: #262626;
+      --accent: #f2f2f2;
+      --accent-soft: #1a1a1a;
+      --badge: #f2f2f2;
+      --badge-soft: #141414;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang="ko"] body { font-family: "Noto Sans KR", "Inter", system-ui, sans-serif; word-break: keep-all; }
+  a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--text); }
+  
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+
+  /* top bar */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar .wrap { display: flex; align-items: center; gap: 12px; height: 52px; }
+  .bar nav { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  .bar nav::-webkit-scrollbar { display: none; }
+  .bar nav a { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .bar nav a:hover { color: var(--text); text-decoration: none; }
+  .tools { display: flex; gap: 6px; }
+  .tools button {
+    font: inherit; font-size: 13px; font-weight: 500;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 4px 10px; cursor: pointer;
+  }
+  .tools button:hover { border-color: var(--muted); }
+
+  /* hero */
+  header.hero { display: flex; gap: 32px; align-items: center; padding: 56px 0 40px; }
+  .hero img {
+    width: 148px; height: 148px; object-fit: cover; object-position: 50% 22%;
+    border-radius: 50%; border: 1px solid var(--line); flex-shrink: 0;
+  }
+  .hero h1 {
+    font-family: "Source Serif 4", "Noto Sans KR", serif;
+    font-size: 38px; line-height: 1.15; margin: 0 0 4px; letter-spacing: -0.01em;
+  }
+  .hero h1 .ko { font-family: "Noto Sans KR", sans-serif; font-weight: 500; font-size: 22px; color: var(--muted); margin-left: 8px; }
+  .hero .role { font-size: 17px; font-weight: 500; margin: 0 0 6px; }
+  .hero .aff { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .links a {
+    border: 1px solid var(--line); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 500;
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .links a:hover { text-decoration: none; filter: brightness(0.97); }
+  .links svg { width: 15px; height: 15px; fill: currentColor; }
+
+  .about { font-size: 16.5px; margin: 0 0 8px; }
+  .news { margin: 18px 0 0; padding: 14px 18px; border-left: 3px solid var(--badge); background: var(--badge-soft); border-radius: 0 8px 8px 0; font-size: 15px; }
+  .news b { color: var(--badge); }
+
+  section { padding: 36px 0 8px; scroll-margin-top: 60px; }
+  section > h2 {
+    font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+    margin: 0 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+
+  /* entries */
+  .entry { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin-bottom: 22px; }
+  .entry .t { font-weight: 600; font-size: 16.5px; }
+  .entry .d { color: var(--muted); font-size: 14px; white-space: nowrap; text-align: right; }
+  .entry .s { grid-column: 1 / -1; color: var(--muted); font-size: 15px; }
+  .entry ul { grid-column: 1 / -1; margin: 6px 0 0; padding-left: 20px; }
+  .entry li { margin: 3px 0; }
+
+  /* publications */
+  .pub { display: grid; grid-template-columns: 112px 1fr; gap: 16px; margin-bottom: 22px; }
+  .venue {
+    border: 1px solid var(--line);
+    align-self: start; text-align: center;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+    padding: 5px 6px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .venue.top { background: var(--text); color: #fff; }
+  :root[data-theme="dark"] .venue.top { color: #0a0a0a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .venue.top { color: #0a0a0a; } }
+  .pub .title { font-weight: 600; font-size: 16px; line-height: 1.45; }
+  .pub .authors { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+  .pub .authors b { color: var(--text); font-weight: 600; }
+  .pub .note { font-size: 14px; margin-top: 4px; }
+  .pub .note .award { color: var(--badge); font-weight: 600; }
+  .legend { font-size: 13px; color: var(--muted); margin-top: -6px; }
+
+  /* research highlight */
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 18px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 17.5px; }
+  .card .sub { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .card dl { margin: 0; }
+  .card dt { font-weight: 600; font-size: 14px; color: var(--accent); margin-top: 12px; }
+  .card dd { margin: 4px 0 0; }
+  .card dd ul { margin: 0; padding-left: 20px; }
+  .card dd li { margin: 3px 0; }
+
+  /* awards table */
+  .awards { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .awards td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .awards td:first-child { padding-left: 0; }
+  .awards .rank { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; text-align: right; }
+  .awards .host { color: var(--muted); font-size: 14px; }
+  .awards .prize { color: var(--badge); font-size: 14px; font-weight: 500; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span {
+    font-size: 14px; padding: 4px 11px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--surface);
+  }
+  .sublabel { font-size: 14px; font-weight: 600; margin: 18px 0 8px; }
+
+  footer { color: var(--muted); font-size: 13px; padding: 48px 0 40px; border-top: 1px solid var(--line); margin-top: 40px; }
+
+  [data-l="ko"] { display: none; }
+  html[lang="ko"] [data-l="en"] { display: none; }
+  html[lang="ko"] [data-l="ko"] { display: revert; }
+
+  @media (max-width: 640px) {
+    header.hero { flex-direction: column; align-items: flex-start; gap: 20px; padding-top: 36px; }
+    .hero img { width: 112px; height: 112px; }
+    .hero h1 { font-size: 31px; }
+    .hero h1 .ko { display: block; margin: 4px 0 0; font-size: 18px; }
+    .pub { grid-template-columns: 1fr; gap: 6px; }
+    .venue { justify-self: start; }
+    .entry { grid-template-columns: 1fr; }
+    .entry .d { text-align: left; }
+    .awards .host { display: block; }
+    .card { padding: 18px; }
+  }
+  @media print {
+    .bar { display: none; }
+    body { background: #fff; color: #000; font-size: 13px; }
+    section { padding-top: 18px; }
+    .card { border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <nav>
+      <a href="#publications"><span data-l="en">Publications</span><span data-l="ko">논문</span></a>
+      <a href="#research"><span data-l="en">Research</span><span data-l="ko">연구</span></a>
+      <a href="#projects"><span data-l="en">Projects</span><span data-l="ko">프로젝트</span></a>
+      <a href="#awards"><span data-l="en">Awards</span><span data-l="ko">수상</span></a>
+      <a href="#education"><span data-l="en">Education</span><span data-l="ko">학력</span></a>
+      <a href="#skills"><span data-l="en">Skills</span><span data-l="ko">기술</span></a>
+    </nav>
+    <div class="tools">
+      <button id="lang" type="button" aria-label="Switch language">한국어</button>
+      <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <header class="hero">
+    <img src="assets/profile.png" alt="Jaehyeon Shim">
+    <div>
+      <h1>Jaehyeon Shim<span class="ko">심재현</span></h1>
+      <p class="role">
+        <span data-l="en">LLM Quantization &amp; Evaluation · Controlled Experiments · Reproducibility</span>
+        <span data-l="ko">LLM 양자화 · 평가 · 통제 실험 · 재현성 검증</span>
+      </p>
+      <p class="aff">
+        <span data-l="en">Undergraduate Researcher, Seoul National University of Science and Technology (Advisor: Prof. Sangheum Hwang)</span>
+        <span data-l="ko">서울과학기술대학교 황상흠 교수 연구실 학부연구생</span>
+      </p>
+      <div class="links">
+        <a href="mailto:qmdlghfl3@naver.com"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4.2-8 5-8-5V6l8 5 8-5Z"/></svg>Email</a>
+        <a href="https://github.com/Jaehyeon-kr"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a>
+        <a href="https://www.linkedin.com/in/jaehyeonKR/"><svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05a3.74 3.74 0 0 1 3.37-1.85c3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>LinkedIn</a>
+        <a href="https://dacon.io/myprofile/516434/competition"><svg viewBox="0 0 24 24"><path d="M3 21V10h4v11H3Zm7 0V3h4v18h-4Zm7 0v-7h4v7h-4Z"/></svg>DACON</a>
+      </div>
+    </div>
+  </header>
+
+  <p class="about" data-l="en">
+    I study whether the numbers we use to compare LLM compression methods can actually be trusted.
+    My first-author ICLR 2027 paper shows that in Hessian-based post-training quantization, merely changing the
+    <em>order</em> in which calibration statistics are accumulated shifts results as much as resampling the data —
+    enough to flip the ranking between methods. I like controlled experiments, careful baselines, and making
+    quantization pipelines fast enough to run those experiments at scale.
+  </p>
+  <p class="about" data-l="ko">
+    LLM 경량화 방법을 비교할 때 쓰는 숫자를 정말 믿을 수 있는지 연구합니다.
+    ICLR 2027 1저자 논문에서는 Hessian 기반 사후 양자화(PTQ)에서 보정 통계를 더하는 <em>순서</em>만 바꿔도
+    데이터를 새로 뽑은 만큼 결과가 흔들리고, 방법 간 순위까지 뒤집힌다는 것을 보였습니다.
+    통제 실험과 공정한 비교, 그리고 그런 실험을 대규모로 돌릴 수 있도록 양자화 파이프라인을 빠르게 만드는 일을 좋아합니다.
+  </p>
+
+  <div class="news">
+    <b>News</b> ·
+    <span data-l="en">Dec 2026 — Our paper on accumulation-order sensitivity in Hessian-based PTQ was accepted to <b>ICLR 2027</b>.</span>
+    <span data-l="ko">2026.12 — Hessian 기반 PTQ의 누적 순서 민감도 논문이 <b>ICLR 2027</b>에 채택되었습니다.</span>
+  </div>
+
+  <!-- Publications -->
+  <section id="publications">
+    <h2><span data-l="en">Publications</span><span data-l="ko">논문</span></h2>
+
+    <div class="pub">
+      <div class="venue top">ICLR 2027</div>
+      <div>
+        <div class="title">Rethinking Numerical Stability in Hessian-Based PTQ: Accumulation-Order Sensitivity</div>
+        <div class="authors"><b>Jaehyeon Shim</b>, Deokyong Lee, Sangheum Hwang*</div>
+        <div class="note"><span data-l="en">International Conference on Learning Representations · Accepted · First author</span><span data-l="ko">International Conference on Learning Representations · 채택 · 1저자</span></div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="venue">KCC 2026</div>
+      <div>
+        <div class="title"><span data-l="en">Accumulation-Order Sensitivity of Hessian-Based LLM Quantization</span><span data-l="ko">Hessian 기반 LLM 양자화의 누적 순서 민감도</span></div>
+        <div class="authors"><b><span data-l="en">Jaehyeon Shim</span><span data-l="ko">심재현</span></b>, <span data-l="en">Deokyong Lee, Sangheum Hwang*</span><span data-l="ko">이덕용, 황상흠*</span></div>
+        <div class="note"><span class="award"><span data-l="en">Best Paper Award (Undergraduate Track)</span><span data-l="ko">학부생 부문 우수논문상</span></span> · <span data-l="en">336 quantized models evaluated</span><span data-l="ko">양자화 모델 336개 평가</span></div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="venue">KCC 2026</div>
+      <div>
+        <div class="title"><span data-l="en">An Analysis of Unified Multimodal Models (UMM)</span><span data-l="ko">통합 멀티모달 모델(UMM) 분석</span></div>
+        <div class="authors"><span data-l="en">Yeonsu Kim, <b>Jaehyeon Shim</b>, Jaemin Ban, Sangheum Hwang*</span><span data-l="ko">김연수, <b>심재현</b>, 반재민, 황상흠*</span></div>
+        <div class="note"><span class="award"><span data-l="en">Best Paper Award</span><span data-l="ko">우수논문상</span></span> · <a href="https://github.com/Jaehyeon-kr/UnifiedModel_analysis">code</a></div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="venue">KIIE 2026</div>
+      <div>
+        <div class="title">Quantization-aware Vocabulary Pruning for Efficient LLM Inference</div>
+        <div class="authors"><b>Jaehyeon Shim</b>†, Hyunjae Park†, Jisung Goo†, Soeun Jeon†, Jaeyeon Jang*</div>
+        <div class="note"><span data-l="en">Korean Institute of Industrial Engineers Spring Conference · Poster PE-30 · Co-first author</span><span data-l="ko">대한산업공학회 2026 춘계학술대회 · 포스터 PE-30 · 공동 1저자</span></div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="venue">IEEE ICTC 2025</div>
+      <div>
+        <div class="title">LOL: Learning with One Lightweight Sensor-Aware Predictive Model for Sleep Quality</div>
+        <div class="authors">Ja Hyeob Koo†, Yong Ho Song†, <b>Jae Hyeon Shim</b>, So Yeong Lee, Young Hoon Lee*</div>
+        <div class="note"><span class="award"><span data-l="en">ETRI Human Understanding AI Paper Competition — Honorable Mention</span><span data-l="ko">ETRI 휴먼이해 인공지능 논문경진대회 장려상</span></span> · <a href="https://github.com/Jaehyeon-kr/ETRI_PixLeep_former">code</a></div>
+      </div>
+    </div>
+
+    <p class="legend"><span data-l="en">* Corresponding author · † Equal contribution</span><span data-l="ko">* 교신저자 · † 공동 1저자</span></p>
+  </section>
+
+  <!-- Research -->
+  <section id="research">
+    <h2><span data-l="en">Research</span><span data-l="ko">연구</span></h2>
+    <div class="card">
+      <h3>Accumulation-Order Sensitivity in Hessian-Based PTQ</h3>
+      <div class="sub"><span data-l="en">ICLR 2027 · First author · Advised by Prof. Sangheum Hwang</span><span data-l="ko">ICLR 2027 채택 · 1저자 · 지도교수 황상흠</span></div>
+      <dl>
+        <dt><span data-l="en">Motivation</span><span data-l="ko">문제의식</span></dt>
+        <dd data-l="en">PTQ methods are compared by small accuracy gaps, yet nobody controls the order in which the same calibration data is summed. If identical data and code can give different results, can we trust existing comparisons?</dd>
+        <dd data-l="ko">PTQ 방법들은 작은 성능 차이로 비교되는데, 같은 데이터를 더하는 순서는 아무도 통제하지 않았습니다. 같은 데이터·코드로도 결과가 달라진다면 기존 비교를 믿을 수 있을까요?</dd>
+        <dt><span data-l="en">Contributions</span><span data-l="ko">기여</span></dt>
+        <dd data-l="en"><ul>
+          <li>Controlled experiments that change only the accumulation order (6 models × 4 methods): order-induced variance matches data-resampling variance and can flip method rankings.</li>
+          <li>Isolated the cause: small intra-layer discrepancies propagate and amplify through later layers (new ablations designed during rebuttal).</li>
+          <li>Fix: an order-invariant accumulation scheme; found a memory round-trip bottleneck and used kernel fusion to cut its overhead from 4.14× to 1.07×.</li>
+        </ul></dd>
+        <dd data-l="ko"><ul>
+          <li>누적 순서만 바꾸는 통제 실험(6개 모델 × 4개 방법): 순서 변동이 데이터를 새로 뽑았을 때만큼 크고, 방법 간 순위까지 바뀜을 확인</li>
+          <li>원인 분리: 층 안의 작은 차이가 뒤쪽 층으로 퍼지며 커지는 과정을 규명 (리부탈에서 분리 실험을 새로 설계)</li>
+          <li>해결: 순서와 무관하게 같은 결과를 내는 누적 방식 적용, 메모리 왕복 병목을 찾아 커널 융합으로 오버헤드 4.14배 → 1.07배</li>
+        </ul></dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <h2><span data-l="en">Projects</span><span data-l="ko">프로젝트</span></h2>
+
+    <div class="entry">
+      <div class="t">GPTQ-fast <span style="font-weight:400;color:var(--muted)">— <span data-l="en">parallel GPTQ quantization framework</span><span data-l="ko">병렬 GPTQ 양자화 프레임워크</span></span></div>
+      <div class="d"><span data-l="en">2026 – present</span><span data-l="ko">2026 – 진행 중</span></div>
+      <ul data-l="en">
+        <li>2.1–3.8× faster than llm-compressor GPTQ on the same GPUs at equal accuracy (Llama-3.1-70B on 1 GPU: 7,090 → 3,210 s).</li>
+        <li>CUDA Graphs over the column loop (400 → 47 µs per column), batched solves for matrices sharing inputs, and layer streaming to quantize 70B within 32 GiB.</li>
+        <li>K-water AI competition: QLoRA-tuned a 27B model, quantized it to 4-bit with GPTQ-fast, and reached #1 on the public leaderboard on a single offline L4 GPU.</li>
+      </ul>
+      <ul data-l="ko">
+        <li>같은 GPU 수에서 llm-compressor GPTQ보다 2.1~3.8배 빠르고 정확도는 동일 (Llama-3.1-70B 1 GPU 7,090 → 3,210초)</li>
+        <li>CUDA Graph로 열 단위 반복을 묶고(열당 400 → 47µs), 입력이 같은 행렬을 합쳐 풀고, 레이어 스트리밍으로 70B를 32 GiB 안에서 양자화</li>
+        <li>K-water AI 경진대회: 27B 모델 QLoRA 학습 후 GPTQ-fast로 4비트 양자화, 인터넷이 막힌 L4 한 장 환경에서 Public 리더보드 1위</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="t">EXITplain <span style="font-weight:400;color:var(--muted)">— <span data-l="en">persona-driven web browsing agent</span><span data-l="ko">페르소나 웹 브라우저 에이전트</span></span></div>
+      <div class="d"><span data-l="en">Planning &amp; agent lead</span><span data-l="ko">기획 · 에이전트 담당</span></div>
+      <ul data-l="en">
+        <li>Finds where customers drop off on a product's website for startup founders and POs: failure logging with action re-selection and screen-based success judgment.</li>
+        <li>Reviewed and approved 46 of 73 backend merges on a 6-person team. LIKELION Line-4 Hackathon — Special Prize.</li>
+      </ul>
+      <ul data-l="ko">
+        <li>고객 이탈 지점을 찾아 주는 서비스 (타겟: 스타트업 대표·PO). 행동 실패 기록·재선택, 화면 기반 성공 판정</li>
+        <li>6인 팀에서 백엔드 병합 73건 중 46건 직접 검토·승인. 멋쟁이사자처럼 4호선톤 특별상</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="t">LecQ <span style="font-weight:400;color:var(--muted)">— <span data-l="en">AI study service for university students</span><span data-l="ko">대학생용 AI 학습 서비스</span></span></div>
+      <div class="d"><span data-l="en">PM · Full-stack</span><span data-l="ko">PM · 풀스택</span></div>
+      <ul data-l="en">
+        <li>Turns lecture slides and recordings into exam prep. Took it from a course requirements spec to implementation, team rebuild and launch — 61 sign-ups as of Oct 2026.</li>
+      </ul>
+      <ul data-l="ko">
+        <li>강의 자료를 시험 공부로 바꿔 주는 서비스. 수업 요구사항 분석서 → 구현 → 팀 재구성·출시, 누적 가입자 61명 (2026.10)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Awards -->
+  <section id="awards">
+    <h2><span data-l="en">Honors &amp; Competitions</span><span data-l="ko">수상 · 대회</span></h2>
+    <p style="margin:0 0 14px" data-l="en"><b>#4 in DACON overall competition ranking</b> (as of Dec 2026, 250k+ teams) — 30+ competitions since Dec 2024, 10 awards.</p>
+    <p style="margin:0 0 14px" data-l="ko"><b>DACON 전체 대회 랭킹 4위</b> (2026.12 기준, 누적 25만 팀 참가) — 2024년 12월부터 30개 넘는 대회 참가, 10회 수상</p>
+    <table class="awards">
+      <tbody>
+        <tr><td><span data-l="en">LG Aimers 8th — Model Compression (LLM Quantization)</span><span data-l="ko">LG Aimers 8기 — 모델 경량화 (LLM Quantization)</span> <span class="host">LG AI Research</span><br><span class="prize"><span data-l="en">Finalist · Team leader</span><span data-l="ko">본선 진출 · 팀 리더</span></span></td><td class="rank">6 / 628</td></tr>
+        <tr><td><span data-l="en">Traffic Accident Risk Prediction from Driver Cognitive Data</span><span data-l="ko">운수종사자 인지 특성 기반 교통사고 위험 예측</span> <span class="host">NIA</span><br><span class="prize"><span data-l="en">KOTSA President's Award</span><span data-l="ko">한국교통안전공단 이사장상</span></span></td><td class="rank">2 / 1596</td></tr>
+        <tr><td><span data-l="en">DeepFake Detection Competition</span><span data-l="ko">딥페이크 탐지 경진대회</span> <span class="host"><span data-l="en">NFS · NIA</span><span data-l="ko">국과수 · NIA</span></span><br><span class="prize"><span data-l="en">NIA President's Award</span><span data-l="ko">NIA 원장상</span></span></td><td class="rank">3 / 1077</td></tr>
+        <tr><td><span data-l="en">LG Aimers 6th — Pregnancy Success Prediction</span><span data-l="ko">LG Aimers 6기 — 난임 환자 임신 성공 예측</span> <span class="host">LG AI Research</span><br><span class="prize"><span data-l="en">Finalist · Team leader</span><span data-l="ko">본선 진출 · 팀 리더</span></span></td><td class="rank">3 / 794</td></tr>
+        <tr><td><span data-l="en">Loan Default Prediction</span><span data-l="ko">채무 불이행 여부 예측</span> <span class="host">DACON</span><br><span class="prize"><span data-l="en">Winner · Solo</span><span data-l="ko">1위 · 개인</span></span></td><td class="rank">1 / 703</td></tr>
+        <tr><td><span data-l="en">Credit Card Customer Segmentation</span><span data-l="ko">신용카드 고객 세그먼트 분류</span> <span class="host">DACON</span><br><span class="prize"><span data-l="en">Winner</span><span data-l="ko">1위</span></span></td><td class="rank">1 / 236</td></tr>
+        <tr><td><span data-l="en">ETRI Human Understanding AI Paper Competition</span><span data-l="ko">ETRI 휴먼이해 인공지능 논문경진대회</span> <span class="host">ETRI</span><br><span class="prize"><span data-l="en">Honorable Mention · Paper accepted</span><span data-l="ko">장려상 · 논문 게재</span></span></td><td class="rank">4 / 370</td></tr>
+        <tr><td><span data-l="en">K League × UOS Open AI Competition, Track 2</span><span data-l="ko">K리그-서울시립대 공개 AI 경진대회 Track 2</span> <span class="host"><span data-l="en">Univ. of Seoul</span><span data-l="ko">서울시립대</span></span><br><span class="prize"><span data-l="en">Bronze · Team leader</span><span data-l="ko">동상 · 팀 리더</span></span></td><td class="rank">4 / 38</td></tr>
+        <tr><td><span data-l="en">Toss NEXT ML Challenge (CTR Prediction)</span><span data-l="ko">토스 NEXT ML CHALLENGE (CTR 예측)</span> <span class="host">Toss</span></td><td class="rank">12 / 709</td></tr>
+        <tr><td><span data-l="en">Samsung Collegiate Programming Challenge: AI (VQA)</span><span data-l="ko">삼성 대학생 프로그래밍 경진대회 AI 부문 (VQA)</span> <span class="host">Samsung</span></td><td class="rank">19 / 1445</td></tr>
+        <tr><td><span data-l="en">LIKELION 14th Central Hackathon (Collog)</span><span data-l="ko">멋쟁이사자처럼 14기 중앙해커톤 (Collog)</span> <span class="host">LIKELION</span><br><span class="prize"><span data-l="en">Honorable Mention, 317 teams</span><span data-l="ko">장려상 · 317팀</span></span></td><td class="rank">—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Education -->
+  <section id="education">
+    <h2><span data-l="en">Education</span><span data-l="ko">학력</span></h2>
+    <div class="entry">
+      <div class="t"><span data-l="en">Seoul National University of Science and Technology</span><span data-l="ko">서울과학기술대학교</span></div>
+      <div class="d"><span data-l="en">B.S. candidate</span><span data-l="ko">학사 재학</span></div>
+      <div class="s"><span data-l="en">Industrial Information Systems, double major in Computer Science · GPA 4.11 / 4.5</span><span data-l="ko">산업정보시스템전공 · 컴퓨터공학 복수전공 · GPA 4.11 / 4.5</span></div>
+      <ul>
+        <li><span data-l="en">Undergraduate researcher, Prof. Sangheum Hwang's lab — LLM post-training quantization</span><span data-l="ko">황상흠 교수 연구실 학부연구생 — LLM 사후 양자화</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <h2><span data-l="en">Skills &amp; Certificates</span><span data-l="ko">기술 · 자격증</span></h2>
+    <div class="chips">
+      <span>PyTorch</span><span>Transformers</span><span>GPTQ / GPTAQ</span><span>lm-evaluation-harness</span><span>vLLM</span><span>torch.compile</span><span>CUDA Graphs</span><span>LoRA / QLoRA</span><span>Python</span><span>Playwright</span>
+    </div>
+    <div class="sublabel"><span data-l="en">Certificates</span><span data-l="ko">자격증</span></div>
+    <div class="chips">
+      <span><span data-l="en">SQLD (SQL Developer)</span><span data-l="ko">SQLD (SQL 개발자)</span></span>
+      <span><span data-l="en">ADsP (Data Analytics Semi-Professional)</span><span data-l="ko">ADsP (데이터분석 준전문가)</span></span>
+      <span><span data-l="en">Korean History Proficiency, Level 2</span><span data-l="ko">한국사능력검정시험 2급</span></span>
+    </div>
+  </section>
+
+  <footer>
+    <span data-l="en">Last updated: December 2026</span><span data-l="ko">최종 수정: 2026년 12월</span> · © Jaehyeon Shim
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var langBtn = document.getElementById('lang');
+    var themeBtn = document.getElementById('theme');
+    function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    function applyLang(l) {
+      root.lang = l;
+      langBtn.textContent = l === 'ko' ? 'English' : '한국어';
+    }
+    var params = new URLSearchParams(location.search);
+    applyLang(params.get('lang') || get('lang') || 'en');
+    langBtn.addEventListener('click', function () {
+      var next = root.lang === 'ko' ? 'en' : 'ko';
+      applyLang(next); set('lang', next);
+    });
+
+    var savedTheme = get('theme');
+    if (savedTheme) root.dataset.theme = savedTheme;
+    themeBtn.addEventListener('click', function () {
+      var dark = root.dataset.theme
+        ? root.dataset.theme === 'dark'
+        : matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = dark ? 'light' : 'dark';
+      set('theme', root.dataset.theme);
+    });
+  })();
+</script>
+</body>
+</html>
