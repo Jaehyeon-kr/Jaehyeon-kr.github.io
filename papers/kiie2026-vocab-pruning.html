@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantization-aware Vocabulary Pruning · Jaehyeon Shim</title>
+<meta name="description" content="KIIE 2026 poster: pruning LM-head vocabulary by quantization-induced output shift instead of frequency.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <nav><a href="../">Jaehyeon Shim</a><a href="../#publications"><span data-l="en">Publications</span><span data-l="ko">논문</span></a></nav>
+    <div class="tools">
+      <button id="lang" type="button" aria-label="Switch language">한국어</button>
+      <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </div>
+</div>
+
+<article class="post">
+  <a class="back" href="../#publications">← <span data-l="en">All publications</span><span data-l="ko">논문 목록</span></a>
+  <header class="post-head">
+    <div class="venue">KIIE 2026</div>
+    <h1><span data-l="en">Quantization-aware Vocabulary Pruning for Efficient LLM Inference</span><span data-l="ko">Quantization-aware Vocabulary Pruning for Efficient LLM Inference</span></h1>
+    <div class="authors"><span data-l="en"><b>Jaehyeon Shim</b>†, Hyunjae Park†, Jisung Goo†, Soeun Jeon†, Jaeyeon Jang*</span><span data-l="ko"><b>Jaehyeon Shim</b>†, Hyunjae Park†, Jisung Goo†, Soeun Jeon†, Jaeyeon Jang*</span></div>
+    <div class="meta"><span data-l="en">Korean Institute of Industrial Engineers (KIIE) 2026 Spring Conference · Poster PE-30 · Co-first author</span><span data-l="ko">대한산업공학회 2026 춘계공동학술대회 · 포스터 PE-30 · 공동 1저자</span></div>
+    
+  </header>
+  <div data-l="en">
+<div class="tldr"><b>TL;DR</b>Quantization shrinks an LLM's backbone, but the output layer (LM head) still computes logits over the whole vocabulary at every step. QAVP chooses which vocabulary rows to remove by how much quantization shifts each token's output, then slices them off the LM head with no retraining.</div>
+<h2>Motivation</h2>
+<ul><li>The LM head costs O(V·H) per decoding step, and post-training quantization does not remove that cost. In small models it is a large share of the parameters.</li><li>The closest prior approach prunes by calibration-corpus frequency. But 77–90% of the vocabulary never appears in the calibration corpus, so inside that tail the arbitrary tokenizer index ends up deciding what gets cut.</li><li>Quantization disturbs some tokens' outputs more than others, so a rare token is not automatically a safe token to drop.</li></ul>
+<h2>Method</h2>
+<ol><li><b>Seen-token gate.</b> Any token that appears in the calibration corpus at least once is protected, and special tokens are never pruned.</li><li><b>KL ranking.</b> The remaining tokens are ranked by their contribution to KL(FP16 ‖ quantized) output distribution; the r·V tokens with the smallest shift are pruned.</li><li><b>Mask, then slice.</b> Candidate logits are first masked to −∞ to measure accuracy cheaply. For deployment those rows are physically removed from the LM head (and tied embedding), shrinking the head matmul from O(V·H) to O(V′·H).</li><li><b>Equivalence.</b> We show that masking and physical pruning give identical softmax outputs for the same prune set, so accuracy measured with masking carries over exactly to the pruned model.</li></ol>
+<h2>Setup</h2>
+<ul><li><b>Models:</b> Qwen3-0.6B, Gemma3-1B, EXAONE-4.0-1.2B, Mi:dm-2-mini</li><li><b>Quantization:</b> GPTQ / AWQ × W4A16 / W8A16 (16 model–scheme cells), prune ratios 1 / 3 / 5%</li><li><b>Baseline:</b> frequency-only pruning, removing exactly the same number of tokens</li><li><b>Evaluation:</b> 7 zero-shot tasks (lm-evaluation-harness), decoding latency in vLLM; 315 evaluation runs</li></ul>
+<h2>Results</h2>
+<ul><li>QAVP matches or beats frequency pruning in <b>14 of 16</b> cells. The two exceptions are Gemma3 + AWQ, where AWQ itself collapses to near-chance accuracy.</li><li>It keeps <b>97.8–100.1%</b> of the unpruned quantized model's accuracy at 1–5% pruning.</li><li>The two methods pick almost entirely different tokens (prune-set IoU ≈ 0.01 at 1%).</li><li>The latency gain is modest, around 1–2%, in line with the analytic bound: a margin-level optimization that stacks on top of quantization.</li></ul>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Model</th><th>No pruning</th><th>Freq. 1%</th><th>Freq. 3%</th><th>Freq. 5%</th><th>QAVP 1%</th><th>QAVP 3%</th><th>QAVP 5%</th></tr></thead><tbody><tr><td>Qwen3-0.6B</td><td>0.490</td><td>0.474</td><td>0.491</td><td>0.488</td><td>0.491</td><td><b>0.492</b></td><td><b>0.492</b></td></tr><tr><td>Gemma3-1B</td><td>0.550</td><td>0.530</td><td>0.546</td><td>0.544</td><td><b>0.548</b></td><td><b>0.548</b></td><td><b>0.547</b></td></tr><tr><td>EXAONE-4.0-1.2B</td><td>0.374</td><td>0.368</td><td>0.371</td><td>0.369</td><td><b>0.372</b></td><td><b>0.372</b></td><td><b>0.372</b></td></tr><tr><td>Mi:dm-2-mini</td><td>0.684</td><td>0.606</td><td>0.620</td><td>0.633</td><td><b>0.669</b></td><td><b>0.669</b></td><td><b>0.669</b></td></tr></tbody></table></div>
+<p class="tbl-cap">7-task average accuracy under GPTQ-W4A16.</p>
+<h2>Takeaway</h2>
+<p>After quantization the LM head remains a bottleneck. At the same pruning budget, choosing tokens by quantization-induced output shift protects accuracy better than frequency alone.</p>
+  </div>
+  <div data-l="ko">
+<div class="tldr"><b>TL;DR</b>LLM을 양자화하면 백본은 가벼워지지만, 출력층(LM head)은 토큰마다 여전히 어휘 전체의 logit을 계산합니다. QAVP는 양자화가 각 토큰의 출력을 얼마나 흔드는지를 기준으로 잘라도 될 어휘를 고르고, 재학습 없이 LM head에서 실제로 잘라 냅니다.</div>
+<h2>연구 동기</h2>
+<ul><li>출력층 연산량은 O(V·H)이고 양자화로는 줄지 않습니다. 작은 모델일수록 이 부분의 비중이 큽니다.</li><li>기존 방법은 calibration 코퍼스의 빈도로 자를 어휘를 정합니다. 그런데 어휘의 77~90%는 빈도가 0이라, 실제로 무엇이 잘릴지는 토크나이저 인덱스라는 임의의 순서가 정하게 됩니다.</li><li>양자화는 토큰마다 출력을 다르게 흔듭니다. 드문 토큰이라고 버려도 안전한 것은 아닙니다.</li></ul>
+<h2>방법</h2>
+<ol><li><b>빈도 게이트.</b> calibration 코퍼스에 한 번이라도 나온 토큰과 특수 토큰은 자르지 않습니다.</li><li><b>KL 순위.</b> 남은 토큰을 FP16 대비 양자화 모델 출력 KL에 대한 기여도로 순위를 매기고, 변화가 가장 작은 r·V개를 자릅니다.</li><li><b>마스킹 후 절단.</b> 먼저 후보 토큰의 logit을 −∞로 가려 정확도를 싸게 확인합니다. 배포할 때는 LM head(묶인 임베딩 포함)에서 해당 행을 실제로 지워 연산량을 O(V·H)에서 O(V′·H)로 줄입니다.</li><li><b>동등성.</b> 같은 가지치기 집합이면 마스킹한 모델과 실제로 잘라 낸 모델의 softmax 출력이 같음을 보였습니다. 마스킹으로 잰 정확도를 그대로 믿을 수 있습니다.</li></ol>
+<h2>실험 설정</h2>
+<ul><li><b>모델:</b> Qwen3-0.6B, Gemma3-1B, EXAONE-4.0-1.2B, Mi:dm-2-mini</li><li><b>양자화:</b> GPTQ / AWQ × W4A16 / W8A16 (모델과 합쳐 16칸), 가지치기 비율 1 / 3 / 5%</li><li><b>비교 대상:</b> 빈도 기준 가지치기 (같은 개수의 토큰 제거)</li><li><b>평가:</b> 7개 zero-shot 과제(lm-evaluation-harness), vLLM 디코딩 지연 시간, 총 315회 평가</li></ul>
+<h2>결과</h2>
+<ul><li>16칸 중 <b>14칸</b>에서 빈도 기준과 같거나 더 좋았습니다. 나머지 두 칸은 AWQ 자체가 무너진 Gemma3 + AWQ입니다.</li><li>1~5%를 잘라도 가지치기 전 양자화 모델 정확도의 <b>97.8~100.1%</b>를 유지했습니다.</li><li>두 방법은 거의 완전히 다른 토큰을 고릅니다 (1%에서 IoU 약 0.01).</li><li>속도 향상은 1~2% 정도로 크지 않고, 이론적 상한과 맞습니다. 양자화 위에 덧붙이는 마진 수준의 최적화입니다.</li></ul>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>모델</th><th>가지치기 전</th><th>빈도 1%</th><th>빈도 3%</th><th>빈도 5%</th><th>QAVP 1%</th><th>QAVP 3%</th><th>QAVP 5%</th></tr></thead><tbody><tr><td>Qwen3-0.6B</td><td>0.490</td><td>0.474</td><td>0.491</td><td>0.488</td><td>0.491</td><td><b>0.492</b></td><td><b>0.492</b></td></tr><tr><td>Gemma3-1B</td><td>0.550</td><td>0.530</td><td>0.546</td><td>0.544</td><td><b>0.548</b></td><td><b>0.548</b></td><td><b>0.547</b></td></tr><tr><td>EXAONE-4.0-1.2B</td><td>0.374</td><td>0.368</td><td>0.371</td><td>0.369</td><td><b>0.372</b></td><td><b>0.372</b></td><td><b>0.372</b></td></tr><tr><td>Mi:dm-2-mini</td><td>0.684</td><td>0.606</td><td>0.620</td><td>0.633</td><td><b>0.669</b></td><td><b>0.669</b></td><td><b>0.669</b></td></tr></tbody></table></div>
+<p class="tbl-cap">GPTQ-W4A16에서 7개 과제 평균 정확도</p>
+<h2>시사점</h2>
+<p>양자화 후에도 LM head는 병목으로 남습니다. 같은 수의 토큰을 자를 때, 양자화로 출력이 얼마나 흔들리는지를 기준으로 고르면 빈도만 볼 때보다 정확도를 더 잘 지킵니다.</p>
+  </div>
+  <footer>
+    <a href="../">← Jaehyeon Shim</a>
+  </footer>
+</article>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

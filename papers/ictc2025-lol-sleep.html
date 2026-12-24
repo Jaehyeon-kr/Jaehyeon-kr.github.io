@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOL: Lightweight Sleep-Quality Prediction · Jaehyeon Shim</title>
+<meta name="description" content="IEEE ICTC 2025: predicting six sleep-quality indicators from phone and watch lifelogs with sensor-aware preprocessing and CatBoost.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <nav><a href="../">Jaehyeon Shim</a><a href="../#publications"><span data-l="en">Publications</span><span data-l="ko">논문</span></a></nav>
+    <div class="tools">
+      <button id="lang" type="button" aria-label="Switch language">한국어</button>
+      <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </div>
+</div>
+
+<article class="post">
+  <a class="back" href="../#publications">← <span data-l="en">All publications</span><span data-l="ko">논문 목록</span></a>
+  <header class="post-head">
+    <div class="venue">IEEE ICTC 2025</div>
+    <h1><span data-l="en">LOL: Learning with One Lightweight Sensor-Aware Predictive Model for Sleep Quality</span><span data-l="ko">LOL: Learning with One Lightweight Sensor-Aware Predictive Model for Sleep Quality</span></h1>
+    <div class="authors"><span data-l="en">Ja Hyeob Koo†, Yong Ho Song†, <b>Jae Hyeon Shim</b>, So Yeong Lee, Young Hoon Lee*</span><span data-l="ko">Ja Hyeob Koo†, Yong Ho Song†, <b>Jae Hyeon Shim</b>, So Yeong Lee, Young Hoon Lee*</span></div>
+    <div class="meta"><span data-l="en">IEEE International Conference on ICT Convergence (ICTC) 2025 · <b>ETRI Human Understanding AI Paper Competition, Honorable Mention</b> (4 / 370)</span><span data-l="ko">IEEE ICTC 2025 · <b>ETRI 휴먼이해 인공지능 논문경진대회 장려상</b> (4 / 370)</span></div>
+    <div class="links"><a href="https://github.com/Jaehyeon-kr/ETRI_PixLeep_former">Code</a></div>
+  </header>
+  <div data-l="en">
+<div class="tldr"><b>TL;DR</b>We predict six daily sleep-quality indicators from smartphone and smartwatch lifelogs using one lightweight model family (CatBoost) and no deep sequence model. Preprocessing tailored to each of 12 sensors raises macro F1 from 0.5821 to 0.6685.</div>
+<h2>Motivation</h2>
+<p>Lifelog sensor data is heterogeneous, irregularly sampled and full of missing values, which breaks the assumptions behind RNN and Transformer time-series models. We aimed for a lightweight, interpretable model that works on such data and could run on-device.</p>
+<h2>Method</h2>
+<ul><li><b>Sensor-aware preprocessing</b> for each of 12 sensors:</li><li>Hourly aggregation into 24-dimensional daily vectors; linear interpolation for continuous signals such as heart rate.</li><li>Explicit zero imputation when a record exists but its value is missing, so the model can tell a sensor failure from a real reading.</li><li>Derived features: activity codes mapped to MET values, phone/watch light statistics, 586 apps grouped into 13 usage categories, Wi-Fi signal statistics, and calendar features.</li><li><b>Model:</b> one feature vector per (subject, date) and a separate CatBoost model per target, chosen for its low variance on small data.</li><li><b>Interpretability:</b> LIME to see which features drive each target.</li></ul>
+<h2>Setup</h2>
+<ul><li><b>Data:</b> ETRI Lifelog Dataset 2024, about 700 days from 10 participants</li><li><b>Targets:</b> three subjective (sleep quality, fatigue, stress; binarized against each person's average) and three objective (total sleep time, sleep efficiency, sleep-onset latency; National Sleep Foundation thresholds)</li><li><b>Split:</b> official ETRI competition test keys; hyperparameters tuned with Optuna; metric is total macro F1</li></ul>
+<h2>Results</h2>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Change</th><th>Total macro F1</th></tr></thead><tbody><tr><td>0</td><td>Base CatBoost (raw vector, zero-filled)</td><td>0.5821</td></tr><tr><td>1</td><td>+ 24-hour aggregated features</td><td>0.6281</td></tr><tr><td>2</td><td>+ Sensor-specific preprocessing</td><td>0.6353</td></tr><tr><td>3</td><td>+ Derived features</td><td>0.6401</td></tr><tr><td>4</td><td>+ Tuned (subjective) / default (objective) hyperparameters</td><td><b>0.6685</b></td></tr></tbody></table></div>
+<p class="tbl-cap">Incremental ablation on the ETRI test set.</p>
+<ul><li>Hourly aggregation gave the largest single jump (+0.046).</li><li>Tuning helped only the subjective targets (+0.0284); the sensor-based targets overfit on the small data, so they keep default settings.</li><li>LIME shows walking features drive the subjective targets, while pre-sleep phone use and ambient light matter for sleep efficiency.</li></ul>
+<h2>Takeaway</h2>
+<p>On small, messy multi-sensor data, careful per-sensor preprocessing plus a single gradient-boosted tree family gives competitive and interpretable sleep-quality predictions without deep sequence models.</p>
+  </div>
+  <div data-l="ko">
+<div class="tldr"><b>TL;DR</b>스마트폰과 스마트워치 라이프로그로 매일의 수면 지표 6개를 예측했습니다. 딥러닝 시계열 모델 없이 가벼운 CatBoost만 썼고, 12개 센서마다 맞춘 전처리로 macro F1을 0.5821에서 0.6685까지 올렸습니다.</div>
+<h2>연구 동기</h2>
+<p>라이프로그 센서 데이터는 종류가 제각각이고 수집 간격이 불규칙하며 빠진 값이 많습니다. 이런 데이터에서는 RNN이나 Transformer 시계열 모델의 전제가 깨집니다. 그래서 가볍고 해석할 수 있으며 기기 안에서도 돌아가는 모델을 목표로 했습니다.</p>
+<h2>방법</h2>
+<ul><li><b>센서별 맞춤 전처리</b> (12개 센서)</li><li>하루를 1시간 단위로 묶어 24차원 벡터로 만들고, 심박처럼 연속 신호의 빈 구간은 선형 보간했습니다.</li><li>기록은 있는데 값이 비어 있으면 0을 넣어, 센서 오류와 실제 값을 모델이 구분하게 했습니다.</li><li>활동 코드를 MET 값으로 바꾸고, 폰·워치 조도 통계, 앱 586개를 13개 카테고리로 묶은 사용 시간, Wi-Fi 신호 통계, 달력 변수를 만들었습니다.</li><li><b>모델:</b> (참가자, 날짜)마다 특징 벡터 하나를 만들고, 지표마다 CatBoost를 따로 학습했습니다. 작은 데이터에서 분산이 낮아 골랐습니다.</li><li><b>해석:</b> LIME으로 각 지표에 영향을 주는 특징을 확인했습니다.</li></ul>
+<h2>실험 설정</h2>
+<ul><li><b>데이터:</b> ETRI 라이프로그 데이터셋 2024, 참가자 10명·약 700일</li><li><b>지표:</b> 주관 3개(수면 질, 피로, 스트레스: 개인 평균 대비 이진화)와 객관 3개(총수면시간, 수면 효율, 입면 지연: 미국 수면재단 기준)</li><li><b>분할:</b> ETRI 대회 공식 테스트 키 사용, Optuna로 튜닝, 평가 지표는 macro F1</li></ul>
+<h2>결과</h2>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>단계</th><th>변경</th><th>Macro F1</th></tr></thead><tbody><tr><td>0</td><td>기본 CatBoost (원본 벡터, 0 채움)</td><td>0.5821</td></tr><tr><td>1</td><td>+ 24시간 집계 특징</td><td>0.6281</td></tr><tr><td>2</td><td>+ 센서별 전처리</td><td>0.6353</td></tr><tr><td>3</td><td>+ 파생 변수</td><td>0.6401</td></tr><tr><td>4</td><td>+ 주관 지표 튜닝 / 객관 지표 기본 설정</td><td><b>0.6685</b></td></tr></tbody></table></div>
+<p class="tbl-cap">ETRI 테스트 셋에서 단계별 성능</p>
+<ul><li>가장 크게 오른 단계는 24시간 집계(+0.046)였습니다.</li><li>튜닝은 주관 지표에서만 효과가 있었고(+0.0284), 객관 지표는 데이터가 적어 과적합되어 기본 설정을 썼습니다.</li><li>LIME으로 보니 걸음 관련 특징이 주관 지표에, 잠들기 전 휴대폰 사용과 조도가 수면 효율에 영향을 줬습니다.</li></ul>
+<h2>시사점</h2>
+<p>작고 지저분한 멀티센서 데이터에서도 센서별로 꼼꼼히 전처리하면, 딥러닝 시계열 모델 없이 트리 모델만으로 해석 가능한 수면 예측을 충분히 할 수 있습니다.</p>
+  </div>
+  <footer>
+    <a href="../">← Jaehyeon Shim</a>
+  </footer>
+</article>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

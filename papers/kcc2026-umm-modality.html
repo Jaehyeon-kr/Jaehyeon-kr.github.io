@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCC 2026 · Modality Selection in Unified Multimodal Models · Jaehyeon Shim</title>
+<meta name="description" content="KCC 2026 Best Paper: can unified multimodal models decide on their own whether to answer with text or an image?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <nav><a href="../">Jaehyeon Shim</a><a href="../#publications"><span data-l="en">Publications</span><span data-l="ko">논문</span></a></nav>
+    <div class="tools">
+      <button id="lang" type="button" aria-label="Switch language">한국어</button>
+      <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </div>
+</div>
+
+<article class="post">
+  <a class="back" href="../#publications">← <span data-l="en">All publications</span><span data-l="ko">논문 목록</span></a>
+  <header class="post-head">
+    <div class="venue">KCC 2026</div>
+    <h1><span data-l="en">Context-Based Output Modality Selection in Unified Multimodal Models: Empirical Analysis and Benchmark</span><span data-l="ko">통합 멀티모달 모델의 맥락 기반 모달리티 선택 능력: 실증 분석 및 벤치마크</span></h1>
+    <div class="authors"><span data-l="en">Yeonsu Kim, <b>Jaehyeon Shim</b>, Jaemin Ban, Sangheum Hwang*</span><span data-l="ko">김연수, <b>심재현</b>, 반재민, 황상흠*</span></div>
+    <div class="meta"><span data-l="en">Korea Computer Congress (KCC) 2026 · <b>Best Paper Award</b> · Co-author</span><span data-l="ko">한국컴퓨터종합학술대회 (KCC) 2026 · <b>우수논문상</b> · 공동저자</span></div>
+    <div class="links"><a href="https://github.com/Jaehyeon-kr/UnifiedModel_analysis">UMM analysis repo</a></div>
+  </header>
+  <div data-l="en">
+<div class="tldr"><b>TL;DR</b>A truly unified multimodal model (UMM) should decide by itself whether a request needs a text answer or an image. We built a benchmark for this ability and found that most current UMMs cannot pick the right output modality unless the user tells them.</div>
+<h2>Motivation</h2>
+<p>UMMs can both understand and generate text and images in one model. In practice, though, most of them need the output modality to be chosen from outside: a user mode flag, special task tokens, separate output heads, or even separate checkpoints.</p>
+<p>Existing benchmarks hide this problem because they fix the output modality in advance. Their prompts also leak surface cues; a question mark suggests a text answer, while a descriptive noun phrase suggests an image. Some requests are genuinely ambiguous for a model that can produce both, such as a sentence that could call for either an edited image or a corrected caption.</p>
+<h2>What we did</h2>
+<ul><li>Collected prompts from existing text-QA, visual-QA, text-to-image and image-editing benchmarks, balanced across the four input→output modality pairs (T2T, TI2T, T2I, TI2I).</li><li>Rewrote them to remove ambiguity and surface-form shortcuts, with several meaning-preserving variants per prompt.</li><li>Measured modality selection accuracy per pair and their harmonic mean, on recent UMMs without fine-tuning.</li></ul>
+<h2>Findings</h2>
+<ul><li>Models that rely on an external mode setting fail to choose the output modality on their own; they are only correct when the user picks the mode for them.</li><li>Even models designed to choose the modality internally are uneven across pairs, with image editing as the weakest case.</li><li>Rewording a prompt without changing its meaning can change both which modality a model picks and the quality of what it generates, so the two should be scored separately.</li></ul>
+<h2>Takeaway</h2>
+<p>Being able to output several modalities is not the same as being unified. UMMs should also be tested on whether they can infer <em>which</em> modality a request needs, using benchmarks without surface-form shortcuts.</p>
+<h2>My part</h2>
+<p>I analyzed UMM architectures for the study: a taxonomy of about 70 models by how they handle understanding and generation, and a comparison of the understanding/generation paths in Janus, BLIP3-o and BAGEL. These notes are public in the <a href="https://github.com/Jaehyeon-kr/UnifiedModel_analysis">UnifiedModel_analysis</a> repository.</p>
+  </div>
+  <div data-l="ko">
+<div class="tldr"><b>TL;DR</b>진정한 통합 멀티모달 모델(UMM)이라면 요청을 보고 텍스트로 답할지 이미지로 답할지 스스로 정해야 합니다. 이 능력을 재는 벤치마크를 만들었고, 대부분의 UMM은 사용자가 지정해 주지 않으면 올바른 출력 모달리티를 고르지 못했습니다.</div>
+<h2>연구 동기</h2>
+<p>UMM은 하나의 모델로 텍스트와 이미지를 모두 이해하고 생성합니다. 하지만 실제로는 대부분 출력 모달리티를 밖에서 정해 줘야 합니다. 사용자 모드, 특수 task 토큰, 분리된 출력 헤드, 심지어 별도 체크포인트로 나뉘기도 합니다.</p>
+<p>기존 벤치마크는 출력 모달리티를 미리 정해 두기 때문에 이 문제가 드러나지 않습니다. 물음표로 끝나면 텍스트, 명사구 묘사면 이미지처럼 표면 단서만으로 맞힐 수 있는 경우도 많습니다. 두 모달리티를 다 낼 수 있는 모델에게는 요청 자체가 모호하기도 합니다.</p>
+<h2>한 일</h2>
+<ul><li>텍스트 QA, 시각 QA, 이미지 생성, 이미지 편집 벤치마크에서 프롬프트를 모아 네 가지 입력→출력 조합(T2T, TI2T, T2I, TI2I)에 고르게 나눴습니다.</li><li>모호성과 표면 단서를 없애도록 다시 쓰고, 프롬프트마다 의미가 같은 변형을 여러 개 만들었습니다.</li><li>최신 UMM들을 파인튜닝 없이 평가해 조합별 모달리티 선택 정확도와 그 조화평균을 쟀습니다.</li></ul>
+<h2>결과</h2>
+<ul><li>외부 모드 지정에 의존하는 모델들은 스스로 출력 모달리티를 고르지 못했습니다. 사용자가 모드를 정해 줄 때만 맞았습니다.</li><li>스스로 고르도록 설계된 모델도 조합별로 편차가 컸고, 이미지 편집이 가장 약했습니다.</li><li>의미는 그대로 두고 문장만 바꿔도 모델이 고르는 모달리티와 생성 품질이 모두 달라졌습니다. 그래서 둘은 따로 평가해야 합니다.</li></ul>
+<h2>시사점</h2>
+<p>여러 모달리티를 출력할 수 있다고 통합 모델이 되는 것은 아닙니다. 요청에 <em>어떤</em> 모달리티가 필요한지 스스로 판단하는 능력도 표면 단서 없는 벤치마크로 따로 평가해야 합니다.</p>
+<h2>맡은 부분</h2>
+<p>UMM 구조 분석을 맡았습니다. 이해·생성 경로에 따라 약 70개 모델을 분류하고, Janus·BLIP3-o·BAGEL의 이해/생성 경로를 비교했습니다. 정리한 내용은 <a href="https://github.com/Jaehyeon-kr/UnifiedModel_analysis">UnifiedModel_analysis</a> 저장소에 공개되어 있습니다.</p>
+  </div>
+  <footer>
+    <a href="../">← Jaehyeon Shim</a>
+  </footer>
+</article>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accumulation-Order Sensitivity in Hessian-Based PTQ · Jaehyeon Shim</title>
+<meta name="description" content="ICLR 2027 paper summary: reordering fixed calibration samples alone changes Hessian-based PTQ results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <nav><a href="../">Jaehyeon Shim</a><a href="../#publications"><span data-l="en">Publications</span><span data-l="ko">논문</span></a></nav>
+    <div class="tools">
+      <button id="lang" type="button" aria-label="Switch language">한국어</button>
+      <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </div>
+</div>
+
+<article class="post">
+  <a class="back" href="../#publications">← <span data-l="en">All publications</span><span data-l="ko">논문 목록</span></a>
+  <header class="post-head">
+    <div class="venue top">ICLR 2027</div>
+    <h1><span data-l="en">Rethinking Numerical Stability in Hessian-Based PTQ: Accumulation-Order Sensitivity</span><span data-l="ko">Rethinking Numerical Stability in Hessian-Based PTQ: Accumulation-Order Sensitivity</span></h1>
+    <div class="authors"><span data-l="en"><b>Jaehyeon Shim</b>, Deokyong Lee, Sangheum Hwang*</span><span data-l="ko"><b>Jaehyeon Shim</b>, Deokyong Lee, Sangheum Hwang*</span></div>
+    <div class="meta"><span data-l="en">International Conference on Learning Representations (ICLR) 2027 · Accepted · First author</span><span data-l="ko">International Conference on Learning Representations (ICLR) 2027 · 채택 · 1저자</span></div>
+    <div class="links"><a href="https://anonymous.4open.science/r/ReSQ-B3EF">Code</a></div>
+  </header>
+  <div data-l="en">
+<div class="tldr"><b>TL;DR</b>In Hessian-based PTQ such as GPTQ, changing only the <em>order</em> in which a fixed calibration set is summed into the Hessian moves downstream accuracy about as much as drawing a brand-new calibration set, sometimes enough to flip which method wins. Compensated summation plus a few method-specific fixes removes the variation in 14 of 16 INT3 settings for about 1.05× the quantization time.</div>
+<h2>Why look at summation order?</h2>
+<p>Hessian-based PTQ methods (GPTQ, GPTAQ, BoA, TurboBoA) build an empirical Hessian H = 2XXᵀ = 2Σ xᵢxᵢᵀ from calibration activations, usually accumulated one sample or small batch at a time to save memory. In exact arithmetic the sum is order-invariant, but floating-point addition is not associative, so different orders produce slightly different Hessians.</p>
+<p>Papers carefully control and report <em>which</em> calibration samples they use, yet the accumulation order is almost never controlled. New methods are often separated by a few tenths of a point, so we asked whether this unreported factor matters.</p>
+<h2>Setup</h2>
+<ul><li><b>Models:</b> Qwen3-0.6B / 8B / 14B, Llama-3.2-1B, Llama-3.1-8B, Llama-2-13B</li><li><b>Methods:</b> GPTQ, GPTAQ, BoA, TurboBoA (official implementations)</li><li><b>Quantization:</b> weight-only INT3 and INT4, 16-bit activations</li><li><b>Calibration:</b> 128 WikiText-2 sequences × 2,048 tokens (plus SlimPajama and C4, 128/256 sequences)</li><li><b>Evaluation:</b> mean zero-shot accuracy over 8 tasks (ARC-C/E, BoolQ, LAMBADA, WinoGrande, HellaSwag, OpenBookQA, PIQA)</li><li><b>Ordering vs. Sampling:</b> <em>Ordering</em> sums one fixed calibration set in 10 permutations. <em>Sampling</em> draws 10 independent sets. Everything else is fixed, and variability is reported as σ across runs.</li></ul>
+<h2>Key findings</h2>
+<ul><li><b>Ordering alone is as noisy as resampling.</b> Qwen3-14B · GPTQ · INT3: σ = 0.56 under Ordering vs. 0.39 under Sampling (about 1.4×). Ordering σ exceeds Sampling σ in 9 of 24 INT3 and 5 of 24 INT4 configurations.</li><li><b>Method rankings flip.</b> On Qwen3-8B · INT3, GPTQ beats GPTAQ in 7 of 10 seed-matched orderings and loses in the other 3.</li><li><b>It survives more data and other corpora.</b> All six corpus/size conditions show nonzero ordering variance, and 256 sequences do not remove it. Across three more random sets, ordering accounts for 77–95% of the variance.</li><li><b>The final weights really change.</b> Llama-3.2-1B · INT3: 14.9% of integer weights differ between Ordering pairs (17.5% between Sampling pairs), on the <em>same</em> quantization grid, since scales and zero points are identical.</li></ul>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Corpus</th><th>Seq.</th><th>Acc. (Ordering)</th><th>Acc. (Sampling)</th><th>C4 PPL (Ordering)</th><th>C4 PPL (Sampling)</th></tr></thead><tbody><tr><td>WikiText-2</td><td>128</td><td>62.90 ± 0.58</td><td>63.28 ± 0.87</td><td>14.629 ± 0.068</td><td>14.666 ± 0.066</td></tr><tr><td>WikiText-2</td><td>256</td><td>62.86 ± 0.40</td><td>63.43 ± 0.91</td><td>14.317 ± 0.048</td><td>14.299 ± 0.071</td></tr><tr><td>SlimPajama</td><td>128</td><td>64.25 ± 0.33</td><td>63.86 ± 0.90</td><td>13.768 ± 0.037</td><td>13.791 ± 0.066</td></tr><tr><td>SlimPajama</td><td>256</td><td>64.28 ± 0.61</td><td>64.46 ± 0.64</td><td>13.640 ± 0.053</td><td>13.671 ± 0.099</td></tr><tr><td>C4</td><td>128</td><td>64.70 ± 0.57</td><td>64.51 ± 0.71</td><td>13.694 ± 0.045</td><td>13.707 ± 0.049</td></tr><tr><td>C4</td><td>256</td><td>64.52 ± 0.56</td><td>64.51 ± 0.62</td><td>13.519 ± 0.033</td><td>13.567 ± 0.054</td></tr></tbody></table></div>
+<p class="tbl-cap">Ordering vs. Sampling on Llama-3.1-8B, GPTQ, INT3 (mean ± σ over 10 runs).</p>
+<h2>Where the noise comes from</h2>
+<ol><li><b>A tiny Hessian perturbation.</b> FP32 Hessians from different orders differ by a mean relative 2.06×10⁻⁷.</li><li><b>Amplified by the damped inverse.</b> GPTQ inverts H + λI. After inversion the relative difference is about <b>84×</b> larger (61.5–83.6× across methods), and stronger damping does not consistently help.</li><li><b>Rounding flips that cascade.</b> The Cholesky factor sets the error-compensation ratios, and a small change pushes a few weights across a rounding boundary. With identical inputs per layer only 0.02–0.04% of weights change, but leaving a single early layer unstabilized makes 13.4–15.2% of weights from that layer onward differ. A few local flips change the inputs to every later layer.</li></ol>
+<h2>Fix and its cost</h2>
+<p>Neumaier compensated summation keeps an extra FP32 correction buffer during accumulation. On its own (like Kahan or pairwise summation) it is not enough, so we add three method-specific changes: normalize once after accumulation, apply the factor of 2 after the matrix product, and reduce in a fixed order when BoA/TurboBoA undo RoPE.</p>
+<ul><li><b>σ_ord = 0.00 in 14 of 16 INT3 settings</b>, with bit-identical weights across all 10 orders. The two remaining BoA cases drop from 0.58 → 0.02 and 0.32 → 0.13.</li><li>FP64 accumulation, the obvious alternative, still leaves variation in several settings and is <b>10.05×</b> slower.</li><li>Our fix costs <b>1.05×</b> total quantization time (1000.7 s → 1046.7 s on Llama-3.1-8B) and 4.79 → 5.43 GiB peak memory. The cost is paid offline only; inference is unaffected.</li></ul>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Model</th><th>Method</th><th>σ_ord FP32</th><th>σ_ord Stabilized</th><th>σ_ord FP64</th></tr></thead><tbody><tr><td>Qwen3-0.6B</td><td>TurboBoA</td><td>1.42</td><td>0.00</td><td>0.00</td></tr><tr><td>Qwen3-8B</td><td>GPTQ</td><td>0.39</td><td>0.00</td><td>0.52</td></tr><tr><td>Qwen3-8B</td><td>BoA</td><td>0.58</td><td>0.02</td><td>0.48</td></tr><tr><td>Llama-3.2-1B</td><td>GPTQ</td><td>0.77</td><td>0.00</td><td>0.29</td></tr><tr><td>Llama-3.1-8B</td><td>GPTQ</td><td>0.58</td><td>0.00</td><td>0.33</td></tr><tr><td>Llama-3.1-8B</td><td>BoA</td><td>0.32</td><td>0.13</td><td>0.28</td></tr></tbody></table></div>
+<p class="tbl-cap">Selected rows of ordering variation at INT3 (σ over 10 orders, 8-task accuracy). Full table in the paper.</p>
+<h2>Takeaway</h2>
+<p>Fixing calibration samples and hyperparameters is not enough for a fair comparison of Hessian-based PTQ methods. If two methods differ by less than the ordering noise, one run cannot tell which is better. We recommend reporting accumulation order and cross-set variability, and building compensated summation into Hessian accumulation, which costs about 5% extra quantization time.</p>
+<h2>What I learned</h2>
+<p>My first hypothesis was that the variation was just noise; confirming it was not changed the question entirely. During rebuttal, reviewers asked why a non-algorithmic finding matters in practice, which taught me to lead with the motivation. I also designed new isolation experiments to separate local rounding flips from cross-layer propagation.</p>
+  </div>
+  <div data-l="ko">
+<div class="tldr"><b>TL;DR</b>GPTQ 같은 Hessian 기반 PTQ에서 같은 calibration 데이터를 더하는 <em>순서</em>만 바꿔도, calibration set을 새로 뽑은 만큼 정확도가 흔들립니다. 방법 간 순위가 뒤집히기도 합니다. 보정 합산과 방법별 수정을 넣으면 INT3 16개 설정 중 14개에서 변동이 사라지고, 양자화 시간은 1.05배만 늘어납니다.</div>
+<h2>왜 더하는 순서를 봤나</h2>
+<p>GPTQ, GPTAQ, BoA, TurboBoA는 calibration 활성값으로 Hessian H = 2XXᵀ = 2Σ xᵢxᵢᵀ를 만듭니다. 메모리를 아끼려고 샘플 하나나 작은 배치씩 나눠 더합니다. 수학적으로는 순서와 무관한 합이지만, 부동소수점 덧셈은 결합법칙이 성립하지 않아서 순서가 바뀌면 Hessian도 아주 조금 달라집니다.</p>
+<p>논문들은 <em>어떤</em> 샘플을 쓰는지는 꼼꼼히 밝히지만, 더하는 순서는 거의 통제하지 않습니다. 새 방법끼리의 차이가 0.몇 점인 경우가 많은데, 이 숨은 변수가 결과를 바꾸는지 확인해 보고 싶었습니다.</p>
+<h2>실험 설정</h2>
+<ul><li><b>모델:</b> Qwen3-0.6B / 8B / 14B, Llama-3.2-1B, Llama-3.1-8B, Llama-2-13B</li><li><b>방법:</b> GPTQ, GPTAQ, BoA, TurboBoA (공식 구현)</li><li><b>양자화:</b> weight-only INT3·INT4, 활성값 16비트</li><li><b>Calibration:</b> WikiText-2 2,048토큰 × 128개 (추가로 SlimPajama·C4, 128/256개)</li><li><b>평가:</b> 8개 zero-shot 과제 평균 정확도 (ARC-C/E, BoolQ, LAMBADA, WinoGrande, HellaSwag, OpenBookQA, PIQA)</li><li><b>Ordering vs. Sampling:</b> <em>Ordering</em>은 set 하나를 고정하고 순서만 10가지로 바꿨습니다. <em>Sampling</em>은 set을 10번 새로 뽑았습니다. 나머지는 모두 고정하고 표준편차(σ)로 비교했습니다.</li></ul>
+<h2>핵심 결과</h2>
+<ul><li><b>순서만 바꿔도 다시 뽑은 만큼 흔들립니다.</b> Qwen3-14B · GPTQ · INT3에서 σ가 Ordering 0.56, Sampling 0.39로 약 1.4배였습니다. Ordering σ가 더 큰 설정이 INT3에서 24개 중 9개, INT4에서 24개 중 5개였습니다.</li><li><b>방법 순위가 뒤집힙니다.</b> Qwen3-8B · INT3에서 같은 seed끼리 비교하면 GPTQ가 GPTAQ를 10번 중 7번 이기고 3번 졌습니다.</li><li><b>데이터를 늘리거나 바꿔도 남습니다.</b> 말뭉치·크기 조합 6개 모두에서 순서 변동이 0이 아니었고, 256개로 늘려도 없어지지 않았습니다. 무작위 set 3개를 더 보면 전체 분산의 77–95%가 순서 때문이었습니다.</li><li><b>최종 가중치가 실제로 달라집니다.</b> Llama-3.2-1B · INT3에서 정수 가중치의 14.9%가 Ordering 쌍끼리 달랐습니다(Sampling 쌍은 17.5%). scale과 zero point는 같으니, <em>같은 격자</em> 위에서 다른 값을 고른 것입니다.</li></ul>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>말뭉치</th><th>개수</th><th>정확도 (Ordering)</th><th>정확도 (Sampling)</th><th>C4 PPL (Ordering)</th><th>C4 PPL (Sampling)</th></tr></thead><tbody><tr><td>WikiText-2</td><td>128</td><td>62.90 ± 0.58</td><td>63.28 ± 0.87</td><td>14.629 ± 0.068</td><td>14.666 ± 0.066</td></tr><tr><td>WikiText-2</td><td>256</td><td>62.86 ± 0.40</td><td>63.43 ± 0.91</td><td>14.317 ± 0.048</td><td>14.299 ± 0.071</td></tr><tr><td>SlimPajama</td><td>128</td><td>64.25 ± 0.33</td><td>63.86 ± 0.90</td><td>13.768 ± 0.037</td><td>13.791 ± 0.066</td></tr><tr><td>SlimPajama</td><td>256</td><td>64.28 ± 0.61</td><td>64.46 ± 0.64</td><td>13.640 ± 0.053</td><td>13.671 ± 0.099</td></tr><tr><td>C4</td><td>128</td><td>64.70 ± 0.57</td><td>64.51 ± 0.71</td><td>13.694 ± 0.045</td><td>13.707 ± 0.049</td></tr><tr><td>C4</td><td>256</td><td>64.52 ± 0.56</td><td>64.51 ± 0.62</td><td>13.519 ± 0.033</td><td>13.567 ± 0.054</td></tr></tbody></table></div>
+<p class="tbl-cap">Llama-3.1-8B · GPTQ · INT3에서 Ordering과 Sampling 비교 (10회 평균 ± σ)</p>
+<h2>변동은 어디서 생기나</h2>
+<ol><li><b>Hessian이 아주 조금 달라집니다.</b> 순서가 다른 FP32 Hessian끼리 평균 상대 차이는 2.06×10⁻⁷입니다.</li><li><b>감쇠 역행렬에서 커집니다.</b> GPTQ는 H + λI의 역행렬을 씁니다. 역행렬을 거치면 상대 차이가 약 <b>84배</b> 커집니다(방법별 61.5–83.6배). 감쇠를 키워도 꾸준히 줄지는 않았습니다.</li><li><b>반올림이 바뀌고 뒤 층으로 번집니다.</b> Cholesky 인자가 오차 보정 비율을 정하는데, 이 값이 살짝 바뀌면 반올림 경계를 넘는 가중치가 생깁니다. 층마다 같은 입력을 주면 0.02–0.04%만 바뀝니다. 그런데 앞쪽 층 하나만 안정화하지 않으면 그 층부터 13.4–15.2%가 달라집니다. 몇 개의 국소 변화가 뒤 층의 입력을 바꾸며 커지는 구조입니다.</li></ol>
+<h2>해결책과 비용</h2>
+<p>Neumaier 보정 합산은 Hessian을 더하는 동안 FP32 보정 버퍼를 하나 더 둡니다. 이것만으로는(Kahan, pairwise 합산도 마찬가지) 부족해서 세 가지를 더 고쳤습니다. 다 더한 뒤 한 번만 정규화하고, 2배 계수는 행렬곱 뒤에 곱하고, BoA/TurboBoA가 RoPE를 되돌릴 때 고정된 순서로 더합니다.</p>
+<ul><li><b>INT3 16개 설정 중 14개에서 σ_ord = 0.00</b>이 되었고, 10가지 순서 모두에서 가중치가 비트 단위로 같았습니다. 남은 BoA 두 설정도 0.58 → 0.02, 0.32 → 0.13으로 줄었습니다.</li><li>흔히 떠올리는 FP64 누적은 여러 설정에서 변동이 남았고, 시간은 <b>10.05배</b> 걸렸습니다.</li><li>제안 방식은 전체 양자화 시간 <b>1.05배</b>(Llama-3.1-8B 기준 1000.7초 → 1046.7초), 최대 메모리 4.79 → 5.43 GiB입니다. 오프라인 양자화 때만 드는 비용이고 추론 비용은 없습니다.</li></ul>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>모델</th><th>방법</th><th>σ_ord FP32</th><th>σ_ord 안정화</th><th>σ_ord FP64</th></tr></thead><tbody><tr><td>Qwen3-0.6B</td><td>TurboBoA</td><td>1.42</td><td>0.00</td><td>0.00</td></tr><tr><td>Qwen3-8B</td><td>GPTQ</td><td>0.39</td><td>0.00</td><td>0.52</td></tr><tr><td>Qwen3-8B</td><td>BoA</td><td>0.58</td><td>0.02</td><td>0.48</td></tr><tr><td>Llama-3.2-1B</td><td>GPTQ</td><td>0.77</td><td>0.00</td><td>0.29</td></tr><tr><td>Llama-3.1-8B</td><td>GPTQ</td><td>0.58</td><td>0.00</td><td>0.33</td></tr><tr><td>Llama-3.1-8B</td><td>BoA</td><td>0.32</td><td>0.13</td><td>0.28</td></tr></tbody></table></div>
+<p class="tbl-cap">INT3 순서 변동 일부 (10가지 순서의 σ, 8개 과제 정확도 기준). 전체 표는 논문에 있습니다.</p>
+<h2>시사점</h2>
+<p>샘플과 하이퍼파라미터를 고정하는 것만으로는 Hessian 기반 PTQ 방법을 공정하게 비교할 수 없습니다. 두 방법의 차이가 순서 노이즈보다 작으면, 한 번 돌린 결과로는 어느 쪽이 나은지 말할 수 없습니다. 누적 순서와 set 간 변동을 함께 보고하고, Hessian 누적에 보정 합산을 넣자고 제안합니다. 추가 비용은 양자화 시간 5% 정도입니다.</p>
+<h2>배운 점</h2>
+<p>처음에는 이 변동이 단순한 노이즈라고 생각했고, 아니라는 걸 확인하면서 질문 자체가 바뀌었습니다. 리부탈에서 "새 알고리즘이 아닌데 실용적 의미가 뭔가"라는 질문을 받으며 결과보다 동기를 먼저 설득해야 한다는 걸 배웠습니다. 그 과정에서 국소 반올림 변화와 층 간 전파를 분리하는 실험을 새로 설계했습니다.</p>
+  </div>
+  <footer>
+    <a href="../">← Jaehyeon Shim</a>
+  </footer>
+</article>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>
